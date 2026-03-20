@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rhythm Jump — 지도자 과정 이론 자료</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#080808;--off-black:#111;--dark:#1a1a1a;--mid:#2e2e2e;
+  --border:#2a2a2a;--border-l:#ddd;--white:#f8f8f8;--paper:#f4f4f4;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR',sans-serif;font-weight:400;background:var(--black);color:var(--white);overflow-x:hidden}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:#444;border-radius:2px}
+
+/* 커서 */
+.cursor{width:10px;height:10px;background:#fff;border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference;transform:translate(-50%,-50%);transition:transform .15s var(--ease)}
+.cursor-ring{width:34px;height:34px;border:1px solid rgba(255,255,255,.35);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+
+/* ══ COVER ══ */
+.cover{min-height:100vh;background:var(--black);display:flex;flex-direction:column;justify-content:center;padding:80px;position:relative;overflow:hidden}
+.cover-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:64px 64px;animation:gridMove 22s linear infinite}
+@keyframes gridMove{to{background-position:64px 64px}}
+.cover-circle{position:absolute;border:1px solid rgba(255,255,255,.05);border-radius:50%}
+.cover-circle:nth-child(2){width:520px;height:520px;top:-160px;right:-80px;animation:spin 28s linear infinite}
+.cover-circle:nth-child(3){width:360px;height:360px;top:-60px;right:70px;animation:spin 18s linear infinite reverse;border-color:rgba(255,255,255,.03)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cover-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.006) 2px,rgba(255,255,255,.006) 4px);pointer-events:none}
+.cover-bar-h{position:absolute;top:0;left:0;right:0;height:3px;background:#fff;transform-origin:left;transform:scaleX(0);animation:barH 1.1s var(--ease) forwards}
+.cover-bar-v{position:absolute;top:0;left:0;bottom:0;width:3px;background:#fff;transform-origin:top;transform:scaleY(0);animation:barV 1.1s .18s var(--ease) forwards}
+@keyframes barH{to{transform:scaleX(1)}}
+@keyframes barV{to{transform:scaleY(1)}}
+.cover-content{position:relative;z-index:2;max-width:920px}
+.cover-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:5px;color:rgba(255,255,255,.28);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:up .8s .55s var(--ease) forwards}
+.cover-title{font-family:'Bebas Neue',cursive;font-size:clamp(70px,11vw,150px);line-height:.88;color:#fff;letter-spacing:2px;overflow:hidden}
+.cover-title span{display:block;opacity:0;transform:translateY(100%)}
+.cover-title span:nth-child(1){animation:up .9s .68s var(--ease) forwards}
+.cover-title span:nth-child(2){animation:up .9s .82s var(--ease) forwards;color:transparent;-webkit-text-stroke:1px #fff}
+.cover-sub{font-family:'Noto Sans KR',sans-serif;font-weight:300;font-size:clamp(13px,1.7vw,17px);letter-spacing:4px;color:rgba(255,255,255,.38);margin-top:22px;opacity:0;animation:up .8s 1.1s var(--ease) forwards}
+.cover-line{width:0;height:1px;background:rgba(255,255,255,.28);margin:36px 0;animation:lineW 1s 1.3s var(--ease) forwards}
+@keyframes lineW{to{width:110px}}
+.cover-slogan{font-family:'Noto Sans KR',sans-serif;font-weight:300;font-size:clamp(13px,1.4vw,16px);color:rgba(255,255,255,.52);opacity:0;animation:up .8s 1.4s var(--ease) forwards}
+.cover-badge{position:absolute;right:80px;bottom:80px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;opacity:0;animation:up .8s 1.55s var(--ease) forwards}
+.badge-item{display:flex;align-items:center;gap:10px}
+.badge-dot{width:6px;height:6px;background:#fff;border-radius:50%}
+.badge-txt{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.35)}
+.cover-scroll{position:absolute;bottom:80px;left:80px;display:flex;align-items:center;gap:12px;opacity:0;animation:fadeIn 1s 2s ease forwards}
+.scroll-line{width:38px;height:1px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+.scroll-line::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:#fff;animation:slide 2s 2.4s ease infinite}
+@keyframes slide{to{left:200%}}
+.scroll-txt{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(255,255,255,.28)}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ══ NAV ══ */
+.nav{position:sticky;top:0;z-index:100;background:rgba(8,8,8,.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:0 80px;display:flex;align-items:center;overflow-x:auto}
+.nav-logo{font-family:'Bebas Neue',cursive;font-size:21px;color:#fff;letter-spacing:3px;padding:15px 22px 15px 0;border-right:1px solid var(--border);margin-right:22px;flex-shrink:0}
+.nav a{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.28);text-decoration:none;padding:17px 15px;flex-shrink:0;transition:color .3s;position:relative}
+.nav a::after{content:'';position:absolute;bottom:0;left:15px;right:15px;height:1px;background:#fff;transform:scaleX(0);transition:transform .3s var(--ease)}
+.nav a:hover{color:#fff}
+.nav a:hover::after{transform:scaleX(1)}
+
+/* ══ SECTION LAYOUTS ══ */
+.section{padding:80px;border-bottom:1px solid var(--border);background:var(--black)}
+.section.lt{background:var(--paper);color:#111;border-bottom:1px solid var(--border-l)}
+
+/* ══ SECTION HEADER ══ */
+.sec-header{margin-bottom:50px}
+.sec-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;color:rgba(255,255,255,.2);margin-bottom:10px}
+.section.lt .sec-tag{color:rgba(0,0,0,.28)}
+.sec-num{font-family:'Bebas Neue',cursive;font-size:clamp(36px,5vw,56px);color:#fff;line-height:1;letter-spacing:2px}
+.section.lt .sec-num{color:#000}
+.sec-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:clamp(22px,3vw,32px);color:#fff;line-height:1.25;margin-top:6px}
+.section.lt .sec-title{color:#000}
+.sec-rule{width:100%;height:1px;background:var(--border);margin:24px 0 0;position:relative;overflow:hidden}
+.sec-rule::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:#fff;transition:left 1s var(--ease)}
+.section.lt .sec-rule{background:var(--border-l)}
+.section.lt .sec-rule::after{background:#000}
+.section.iv .sec-rule::after{left:100%}
+
+/* ══ PART BANNER ══ */
+.part-banner{background:#fff;color:#000;padding:70px 80px 50px;position:relative;overflow:hidden}
+.pb-bg{position:absolute;right:-20px;bottom:-55px;font-family:'Bebas Neue',cursive;font-size:310px;color:rgba(0,0,0,.055);line-height:1;pointer-events:none;user-select:none}
+.pb-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;color:rgba(0,0,0,.32);margin-bottom:11px}
+.pb-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:clamp(32px,5vw,60px);color:#000;line-height:1.15;letter-spacing:-1px}
+.pb-rule{width:48px;height:3px;background:#000;margin-top:20px}
+
+/* ══ BODY TEXT ══ */
+.bp{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:14px;line-height:2;color:rgba(255,255,255,.58);margin-bottom:16px;max-width:800px}
+.section.lt .bp{color:rgba(0,0,0,.58)}
+.lead{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:16px;line-height:1.9;color:rgba(255,255,255,.75);margin-bottom:20px;max-width:800px;padding-left:16px;border-left:2px solid rgba(255,255,255,.3)}
+.section.lt .lead{color:rgba(0,0,0,.72);border-left-color:rgba(0,0,0,.25)}
+.stitle{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:15px;color:#fff;margin:44px 0 14px;display:flex;align-items:center;gap:11px}
+.stitle::before{content:'';width:18px;height:1px;background:rgba(255,255,255,.38);flex-shrink:0}
+.section.lt .stitle{color:#000}
+.section.lt .stitle::before{background:rgba(0,0,0,.28)}
+
+/* ══ BOXES ══ */
+.sci-box{border:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.4);padding:22px 24px;margin:26px 0;max-width:820px;background:rgba(255,255,255,.02);transition:background .3s}
+.sci-box:hover{background:rgba(255,255,255,.045)}
+.sci-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(255,255,255,.3);margin-bottom:12px}
+.sci-box li{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:13.5px;color:rgba(255,255,255,.55);line-height:1.9;padding:3px 0 3px 16px;position:relative;list-style:none}
+.sci-box li::before{content:'◆';position:absolute;left:0;color:rgba(255,255,255,.2);font-size:6px;top:9px}
+.tip-box{border:1px solid rgba(255,255,255,.09);border-left:2px solid rgba(255,255,255,.7);padding:22px 24px;margin:26px 0;max-width:820px;background:rgba(255,255,255,.025);transition:background .3s}
+.tip-box:hover{background:rgba(255,255,255,.05)}
+.tip-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(255,255,255,.3);margin-bottom:12px}
+.tip-box li{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:13.5px;color:rgba(255,255,255,.55);line-height:1.9;padding:3px 0 3px 16px;position:relative;list-style:none}
+.tip-box li::before{content:'›';position:absolute;left:0;color:rgba(255,255,255,.3)}
+.sum-box{background:#fff;color:#000;padding:32px 36px;margin:40px 0 0;max-width:820px;position:relative;overflow:hidden;transition:transform .3s var(--ease)}
+.sum-box:hover{transform:translateX(4px)}
+.sum-box::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#000}
+.sum-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(0,0,0,.28);margin-bottom:14px}
+.sum-box li{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:13.5px;color:rgba(0,0,0,.68);line-height:1.9;padding:4px 0 4px 18px;position:relative;list-style:none;border-bottom:1px solid rgba(0,0,0,.06)}
+.sum-box li:last-child{border:none}
+.sum-box li::before{content:'→';position:absolute;left:0;color:#000;font-size:12px}
+
+/* light 박스 반전 */
+.section.lt .sci-box{border-color:rgba(0,0,0,.12);border-top-color:rgba(0,0,0,.5);background:rgba(0,0,0,.018)}
+.section.lt .sci-box:hover{background:rgba(0,0,0,.04)}
+.section.lt .sci-lbl{color:rgba(0,0,0,.32)}
+.section.lt .sci-box li{color:rgba(0,0,0,.58)}
+.section.lt .sci-box li::before{color:rgba(0,0,0,.2)}
+.section.lt .tip-box{border-color:rgba(0,0,0,.12);border-left-color:rgba(0,0,0,.6);background:rgba(0,0,0,.028)}
+.section.lt .tip-box:hover{background:rgba(0,0,0,.05)}
+.section.lt .tip-lbl{color:rgba(0,0,0,.32)}
+.section.lt .tip-box li{color:rgba(0,0,0,.58)}
+.section.lt .tip-box li::before{color:rgba(0,0,0,.28)}
+.section.lt .sum-box{background:#000}
+.section.lt .sum-box::before{background:#fff}
+.section.lt .sum-lbl{color:rgba(255,255,255,.28)}
+.section.lt .sum-box li{color:rgba(255,255,255,.68);border-color:rgba(255,255,255,.08)}
+.section.lt .sum-box li::before{color:#fff}
+
+/* ══ TABLE ══ */
+.tw{overflow-x:auto;margin:18px 0;max-width:900px}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+table.dt thead tr{border-bottom:2px solid #fff}
+table.dt thead th{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:11px;letter-spacing:.8px;color:#fff;padding:12px 16px;text-align:left}
+table.dt tbody tr{border-bottom:1px solid var(--border);transition:background .2s}
+table.dt tbody tr:hover{background:rgba(255,255,255,.04)}
+table.dt tbody td{font-family:'Noto Sans KR',sans-serif;font-weight:400;color:rgba(255,255,255,.52);padding:11px 16px;vertical-align:top;line-height:1.75}
+table.dt tbody td:first-child{font-weight:700;color:rgba(255,255,255,.85);font-size:12px}
+.section.lt table.dt thead tr{border-color:#000}
+.section.lt table.dt thead th{color:#000}
+.section.lt table.dt tbody tr{border-color:var(--border-l)}
+.section.lt table.dt tbody tr:hover{background:rgba(0,0,0,.035)}
+.section.lt table.dt tbody td{color:rgba(0,0,0,.55)}
+.section.lt table.dt tbody td:first-child{color:rgba(0,0,0,.85)}
+
+/* ══ 카드 그리드 ══ */
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);margin:20px 0;max-width:900px}
+.card{background:var(--off-black);padding:28px;position:relative;transition:background .3s;cursor:default;overflow:hidden}
+.card:hover{background:#1c1c1c}
+.card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.card:hover::after{transform:scaleX(1)}
+.card-n{font-family:'Bebas Neue',cursive;font-size:60px;color:rgba(255,255,255,.04);position:absolute;right:18px;top:8px;line-height:1}
+.card-title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:16px;color:#fff;margin-bottom:4px}
+.card-en{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.2);margin-bottom:14px}
+.card-body{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:13px;color:rgba(255,255,255,.5);line-height:1.85}
+.card-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.8px;color:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.1);padding:3px 9px;display:inline-block;margin-top:12px}
+.section.lt .card-grid{background:var(--border-l)}
+.section.lt .card{background:#fff;border:1px solid #e8e8e8}
+.section.lt .card:hover{background:#f0f0f0}
+.section.lt .card::after{background:#000}
+.section.lt .card-n{color:rgba(0,0,0,.045)}
+.section.lt .card-title{color:#000}
+.section.lt .card-en{color:rgba(0,0,0,.22)}
+.section.lt .card-body{color:rgba(0,0,0,.52)}
+.section.lt .card-tag{color:rgba(0,0,0,.28);border-color:rgba(0,0,0,.14)}
+
+/* ══ 3열 카드 ══ */
+.card-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin:20px 0;max-width:900px}
+.card-grid-3 .card{background:var(--off-black)}
+.section.lt .card-grid-3{background:var(--border-l)}
+.section.lt .card-grid-3 .card{background:#fff;border:1px solid #e8e8e8}
+
+/* ══ STAT CARDS ══ */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin:20px 0;max-width:900px}
+.stat-card{background:var(--off-black);padding:24px 18px;text-align:center;transition:background .3s;cursor:default}
+.stat-card:hover{background:#fff}
+.stat-card:hover .stat-num,.stat-card:hover .stat-label,.stat-card:hover .stat-desc{color:#000}
+.stat-num{font-family:'Bebas Neue',cursive;font-size:48px;color:#fff;line-height:1;transition:color .3s}
+.stat-unit{font-size:20px;opacity:.6}
+.stat-label{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:13px;color:#fff;margin:6px 0 4px;transition:color .3s}
+.stat-desc{font-family:'Noto Sans KR',sans-serif;font-weight:300;font-size:11px;color:rgba(255,255,255,.35);line-height:1.5;transition:color .3s}
+.section.lt .stat-row{background:var(--border-l)}
+.section.lt .stat-card{background:#fff;border:1px solid #e8e8e8}
+.section.lt .stat-card:hover{background:#000}
+.section.lt .stat-card:hover .stat-num,.section.lt .stat-card:hover .stat-label,.section.lt .stat-card:hover .stat-desc{color:#fff}
+.section.lt .stat-num{color:#000}
+.section.lt .stat-label{color:#000}
+.section.lt .stat-desc{color:rgba(0,0,0,.38)}
+
+/* ══ BRAIN MAP ══ */
+.brain-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin:20px 0;max-width:900px}
+.brain-card{background:var(--off-black);padding:22px 14px;text-align:center;transition:background .3s,transform .3s var(--ease);cursor:default}
+.brain-card:hover{background:#fff;transform:translateY(-5px);position:relative;z-index:1}
+.brain-card:hover .bc-n,.brain-card:hover .bc-name,.brain-card:hover .bc-en,.brain-card:hover .bc-role{color:#000}
+.bc-n{font-family:'Bebas Neue',cursive;font-size:34px;color:rgba(255,255,255,.05);line-height:1;margin-bottom:5px;transition:color .3s}
+.bc-name{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:13px;color:#fff;margin-bottom:3px;transition:color .3s}
+.bc-en{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.8px;color:rgba(255,255,255,.18);margin-bottom:9px;transition:color .3s}
+.bc-role{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:11px;color:rgba(255,255,255,.42);line-height:1.6;transition:color .3s}
+
+/* ══ 플로우 스텝 ══ */
+.flow{display:flex;gap:1px;background:var(--border);border:1px solid var(--border);margin:20px 0;max-width:900px}
+.flow-item{flex:1;background:var(--off-black);padding:22px 18px;text-align:center;transition:background .3s;cursor:default;position:relative}
+.flow-item:hover{background:#fff}
+.flow-item:hover .fi-n,.flow-item:hover .fi-t,.flow-item:hover .fi-d{color:#000}
+.fi-n{font-family:'Bebas Neue',cursive;font-size:38px;color:#fff;line-height:1;transition:color .3s}
+.fi-t{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:13px;color:#fff;margin:5px 0 4px;transition:color .3s}
+.fi-d{font-family:'Noto Sans KR',sans-serif;font-weight:300;font-size:11px;color:rgba(255,255,255,.32);line-height:1.5;transition:color .3s}
+.section.lt .flow{background:var(--border-l)}
+.section.lt .flow-item{background:#fff;border:1px solid #e8e8e8}
+.section.lt .flow-item:hover{background:#000}
+.section.lt .flow-item:hover .fi-n,.section.lt .flow-item:hover .fi-t,.section.lt .flow-item:hover .fi-d{color:#fff}
+.section.lt .fi-n{color:#000}
+.section.lt .fi-t{color:#000}
+.section.lt .fi-d{color:rgba(0,0,0,.32)}
+
+/* ══ QUOTE ══ */
+.quote{border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);padding:30px 0;margin:34px 0;max-width:820px}
+.quote-t{font-family:'Noto Sans KR',sans-serif;font-weight:300;font-size:clamp(15px,1.9vw,19px);color:rgba(255,255,255,.7);line-height:2}
+.quote-a{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.25);margin-top:12px}
+.section.lt .quote{border-color:rgba(0,0,0,.1)}
+.section.lt .quote-t{color:rgba(0,0,0,.65)}
+.section.lt .quote-a{color:rgba(0,0,0,.3)}
+
+/* ══ REVEAL ══ */
+.r{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.r.on{opacity:1;transform:none}
+
+/* ══ CLOSING ══ */
+.closing{background:#fff;color:#000;padding:116px 80px;text-align:center;position:relative;overflow:hidden}
+.cl-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.038) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.038) 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+.cl-inner{position:relative;z-index:1;max-width:680px;margin:0 auto}
+.cl-en{font-family:'Bebas Neue',cursive;font-size:clamp(54px,9vw,108px);color:#000;letter-spacing:4px;line-height:.92;margin-bottom:38px}
+.cl-txt{font-family:'Noto Sans KR',sans-serif;font-weight:400;font-size:15px;color:rgba(0,0,0,.52);line-height:2.1;margin-bottom:48px}
+.cl-quote{font-family:'Noto Sans KR',sans-serif;font-weight:300;font-size:clamp(14px,1.7vw,17px);color:#000;line-height:2;padding:30px;border:1px solid rgba(0,0,0,.14);margin:0 0 18px}
+.cl-author{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(0,0,0,.28)}
+.cl-foot{margin-top:56px;padding-top:22px;border-top:1px solid rgba(0,0,0,.1);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(0,0,0,.18)}
+
+@media(max-width:768px){
+  .cover,.nav,.section,.part-banner,.closing{padding-left:28px;padding-right:28px}
+  .brain-row{grid-template-columns:repeat(3,1fr)}
+  .card-grid,.card-grid-3{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .flow{flex-wrap:wrap}
+  .flow-item{min-width:50%}
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- ══ COVER ══ -->
+<section class="cover" id="top">
+  <div class="cover-grid"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-scan"></div>
+  <div class="cover-bar-h"></div>
+  <div class="cover-bar-v"></div>
+  <div class="cover-content">
+    <div class="cover-eyebrow">SPORTS RHYTHM TRAINING — INSTRUCTOR COURSE · THEORY</div>
+    <h1 class="cover-title">
+      <span>RHYTHM</span>
+      <span>JUMP</span>
+    </h1>
+    <p class="cover-sub">리듬 점프의 중요성 — 지도자 과정 이론 자료</p>
+    <div class="cover-line"></div>
+    <p class="cover-slogan">"왜 리듬 점프인가 — 뇌과학과 운동역학이 만나는 지점"</p>
+  </div>
+  <div class="cover-badge">
+    <div class="badge-item"><div class="badge-dot"></div><span class="badge-txt">NEUROSCIENCE BASED</span></div>
+    <div class="badge-item"><div class="badge-dot"></div><span class="badge-txt">BIOMECHANICS BASED</span></div>
+    <div class="badge-item"><div class="badge-dot"></div><span class="badge-txt">EVIDENCE BASED</span></div>
+  </div>
+  <div class="cover-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-txt">SCROLL</span>
+  </div>
+</section>
+
+<!-- ══ NAV ══ -->
+<nav class="nav">
+  <div class="nav-logo">RJ</div>
+  <a href="#s1">리듬과 인간</a>
+  <a href="#s2">뇌과학</a>
+  <a href="#s3">청각-운동</a>
+  <a href="#s4">SSC</a>
+  <a href="#s5">부상예방</a>
+  <a href="#s6">점프 중요성</a>
+  <a href="#s7">연령별 효과</a>
+  <a href="#s8">지도자</a>
+</nav>
+
+<!-- ══ PART 1 ══ -->
+<div class="part-banner">
+  <div class="pb-bg">01</div>
+  <div class="pb-tag">PART  01  ·  WHY RHYTHM?</div>
+  <div class="pb-title">리듬은 왜<br>운동의 본질인가</div>
+  <div class="pb-rule"></div>
+</div>
+
+<!-- S1: 리듬과 인간 -->
+<div class="section" id="s1">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  01</div>
+    <div class="sec-num">RHYTHM</div>
+    <div class="sec-title">리듬은 생명의 기본 언어다</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">인간은 태어나기 전부터 리듬 속에 존재합니다. 심장박동, 호흡, 걸음걸이 — 모든 생명활동의 근간이 리듬이며, 이는 스포츠에서도 예외가 아닙니다.</p>
+
+  <p class="bp r">스포츠 현장에서 리듬감의 중요성은 누구나 인정하지만, 구체적으로 리듬을 어떻게 훈련할 수 있는지에 대한 체계적인 방법론은 지금까지 부재했습니다. Rhythm Jump는 바로 이 공백을 채우는 세계 유일의 과학적 리듬 점프 트레이닝 시스템입니다.</p>
+
+  <div class="stitle r">리듬이 스포츠를 지배하는 이유</div>
+  <div class="card-grid r">
+    <div class="card">
+      <div class="card-n">01</div>
+      <div class="card-title">타이밍의 과학</div>
+      <div class="card-en">TIMING SCIENCE</div>
+      <div class="card-body">동작의 효과가 가장 크게 나타나는 순간을 '타이밍'이라 합니다. 농구의 슛, 배구의 스파이크, 골프의 스윙 — 모든 스포츠 퍼포먼스의 성패는 힘의 크기가 아니라 타이밍의 정확성이 결정합니다. 리듬 훈련은 이 타이밍을 신체에 프로그래밍하는 가장 효율적인 방법입니다.</div>
+      <div class="card-tag">Timing = Rhythm × Precision</div>
+    </div>
+    <div class="card">
+      <div class="card-n">02</div>
+      <div class="card-title">움직임의 공식</div>
+      <div class="card-en">MOVEMENT FORMULA</div>
+      <div class="card-body">스포츠리듬트레이닝의 핵심 공식: <b>움직임 = 리듬 × 형태 (Movement = Rhythm × Shape)</b>. 아무리 완벽한 자세(형태)도 올바른 리듬 없이는 효율적인 움직임이 되지 않습니다. 4비트 → 8비트 → 16비트로 리듬 감도를 높여가는 것이 운동 능력 향상의 핵심 경로입니다.</div>
+      <div class="card-tag">Movement = Rhythm × Shape</div>
+    </div>
+    <div class="card">
+      <div class="card-n">03</div>
+      <div class="card-title">리듬 감도의 훈련 가능성</div>
+      <div class="card-en">TRAINABILITY</div>
+      <div class="card-body">많은 사람들이 리듬 감각을 타고난 능력으로 오해합니다. 그러나 언어 억양이 환경에 의해 형성되듯, 리듬 감각도 훈련으로 개발할 수 있습니다. 특히 아동기의 리듬 경험은 뇌의 신경가소성이 극대화되는 시기와 맞물려 평생 운동 능력의 토대를 형성합니다.</div>
+      <div class="card-tag">Rhythm is Trainable</div>
+    </div>
+    <div class="card">
+      <div class="card-n">04</div>
+      <div class="card-title">전 세계적 검증</div>
+      <div class="card-en">GLOBAL EVIDENCE</div>
+      <div class="card-body">브라질 축구 선수들의 드리블 유연성은 삼바 리듬 문화에서 기인합니다. 미국·유럽의 선진 체육 교육은 어릴 때부터 타악기와 댄스를 체육에 통합합니다. 다양한 리듬 환경에서 자란 선수들이 변칙적 상황 대응에 월등히 뛰어난 것은 이미 검증된 사실입니다.</div>
+      <div class="card-tag">Globally Validated</div>
+    </div>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>리듬은 음악 속에만 있지 않다 — 심장·호흡·걸음 모든 생명 활동의 근간이다</li>
+    <li>움직임 = 리듬 × 형태 — 형태(자세)만큼 리듬이 퍼포먼스를 결정한다</li>
+    <li>리듬 감각은 선천적이 아니다 — 체계적 훈련으로 누구나 개발 가능하다</li>
+  </ul></div>
+</div>
+
+<!-- S2: 뇌과학 -->
+<div class="section lt" id="s2">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  02</div>
+    <div class="sec-num">BRAIN</div>
+    <div class="sec-title">리듬 점프와 뇌과학</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">리듬에 맞춰 점프하는 행위는 단순한 근육 운동이 아닙니다. 뇌의 5개 핵심 영역이 동시에 활성화되는 고차원적 신경 훈련입니다.</p>
+
+  <div class="stitle r">리듬 점프가 활성화하는 뇌 네트워크</div>
+  <div class="brain-row r">
+    <div class="brain-card">
+      <div class="bc-n">01</div>
+      <div class="bc-name">청각피질</div>
+      <div class="bc-en">Auditory Cortex</div>
+      <div class="bc-role">BPM·템포 실시간 감지 및 해석 — 리듬의 입력 관문</div>
+    </div>
+    <div class="brain-card">
+      <div class="bc-n">02</div>
+      <div class="bc-name">전두엽</div>
+      <div class="bc-en">Prefrontal Cortex</div>
+      <div class="bc-role">동작 계획·판단·의사결정 — "언제 점프할까" 결정</div>
+    </div>
+    <div class="brain-card">
+      <div class="bc-n">03</div>
+      <div class="bc-name">운동피질</div>
+      <div class="bc-en">Motor Cortex</div>
+      <div class="bc-role">근육 실행 명령 전달 — 뇌→근육 신호 전달 속도 향상</div>
+    </div>
+    <div class="brain-card">
+      <div class="bc-n">04</div>
+      <div class="bc-name">소뇌</div>
+      <div class="bc-en">Cerebellum</div>
+      <div class="bc-role">균형·협응 정밀 조율 — 다중 근육 동시 제어</div>
+    </div>
+    <div class="brain-card">
+      <div class="bc-n">05</div>
+      <div class="bc-name">기저핵</div>
+      <div class="bc-en">Basal Ganglia</div>
+      <div class="bc-role">리듬 패턴 자동화 — 반복 학습의 핵심 구조</div>
+    </div>
+  </div>
+
+  <div class="stitle r">신경가소성 (Neuroplasticity) — 훈련이 뇌를 바꾼다</div>
+  <p class="bp r">신경가소성이란 경험과 훈련을 통해 뇌가 실질적으로 구조를 변화시키는 능력입니다. 리듬 점프 훈련은 이 신경가소성을 가장 효율적으로 자극하는 운동 중 하나입니다.</p>
+
+  <div class="sci-box r">
+    <div class="sci-lbl">RESEARCH EVIDENCE · 신경가소성 연구</div>
+    <ul>
+      <li><b>SSC 기반 플라이오메트릭 훈련</b>은 골지건기관(GTO)의 억제 효과를 감소시키고 근육 사전활성화(pre-activity)와 근-건 강성을 향상시킴 (4개월 훈련 후 효과 검증 — Science for Sport, 2025)</li>
+      <li><b>리듬 점프 훈련 후</b> 운동피질과 전두엽 간 시냅스 연결 밀도 증가 보고 — 반응 속도, 민첩성 직접 개선</li>
+      <li><b>아동기(6–12세)</b>는 신경가소성 최고조 시기 — 이 시기 리듬 경험이 평생 운동 능력의 신경학적 토대 형성 (Radnor et al., 2018, Sports Medicine)</li>
+      <li><b>청소년기 플라이오메트릭 훈련</b>은 4–7주 만에 점프 퍼포먼스를 유의미하게 개선 — 신경근 자극 기전 (PLOS One, 2025)</li>
+    </ul>
+  </div>
+
+  <div class="stitle r">리듬 훈련의 4가지 두뇌 효과</div>
+  <div class="stat-row r">
+    <div class="stat-card">
+      <div class="stat-num">↑<span class="stat-unit">%</span></div>
+      <div class="stat-label">도파민 분비</div>
+      <div class="stat-desc">음악+리듬 운동 시 뇌 보상 회로 활성화 — 운동 지속 동기 강화</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">↑<span class="stat-unit"></span></div>
+      <div class="stat-label">기억력·학습력</div>
+      <div class="stat-desc">리듬이 기억의 앵커 역할 — 훈련 내용의 장기 기억 촉진</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">↓<span class="stat-unit"></span></div>
+      <div class="stat-label">스트레스·불안</div>
+      <div class="stat-desc">세로토닌·도파민 분비 → 정서 안정, 집중력 회복</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">↑<span class="stat-unit"></span></div>
+      <div class="stat-label">신경 전달 속도</div>
+      <div class="stat-desc">청각→운동계→근육 신호 전달 속도 향상 → 반응속도 개선</div>
+    </div>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>리듬 점프는 청각피질·전두엽·운동피질·소뇌·기저핵 5개 뇌 영역을 동시에 활성화한다</li>
+    <li>신경가소성을 통해 뇌 구조 자체가 변화 — 반응속도·협응성·집중력이 실질적으로 향상된다</li>
+    <li>아동기 리듬 훈련은 신경가소성 최고조 시기와 맞물려 평생 효과를 가진다</li>
+  </ul></div>
+</div>
+
+<!-- S3: 청각-운동 동기화 -->
+<div class="section" id="s3">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  03</div>
+    <div class="sec-num">ENTRAINMENT</div>
+    <div class="sec-title">청각-운동 동기화의 과학</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">음악을 들으면 몸이 자연스럽게 리듬에 맞춰 움직이려는 본능 — 이것이 '청각-운동 동기화(Auditory-Motor Entrainment)'입니다. 이 현상은 인간 뇌의 진화적 특성이며, 과학적으로 운동 퍼포먼스를 향상시키는 강력한 메커니즘입니다.</p>
+
+  <div class="stitle r">청각-운동 동기화란?</div>
+  <p class="bp r">외부 청각 자극(음악, 비트)에 신체 움직임을 맞추는 현상입니다. 2024년 Frontiers in Neuroscience 연구에 따르면, 리듬 청취 시 청각피질·보조운동영역(SMA)·전운동피질(PMC)·기저핵·소뇌가 신체 움직임 없이도 동시에 활성화됩니다. 즉, <b>음악을 듣는 것만으로도 뇌는 이미 운동을 준비</b>합니다.</p>
+
+  <div class="sci-box r">
+    <div class="sci-lbl">RESEARCH · 청각-운동 동기화 핵심 연구 결과</div>
+    <ul>
+      <li><b>음악 동기화 vs 비동기화:</b> 동기화 운동이 비동기화 대비 — 운동 지속 시간 증가, 산소 소비량 감소, 피로감 감소, 리듬 일관성 향상 (PMC 메타분석 연구)</li>
+      <li><b>피질하 뇌간(IC):</b> 청각 경로의 초기 핵에서 소뇌로 타이밍 정보를 전달 — 리듬 훈련이 이 경로를 강화 (Frontiers in Psychology, 2014)</li>
+      <li><b>보조운동영역(SMA):</b> 비트 기반 리듬에서 특히 강하게 활성화 — "언제 움직여야 할지" 예측 정확도 향상</li>
+      <li><b>신생아 연구:</b> 생후 수개월의 영아도 리듬 자극에 자발적으로 몸을 움직임 → 인간은 청각-운동 동기화에 선천적으로 프로그래밍 (Zentner & Eerola, PNAS, 2010)</li>
+    </ul>
+  </div>
+
+  <div class="stitle r">음악 동기화가 운동에 미치는 5가지 효과</div>
+  <div class="card-grid-3 r">
+    <div class="card">
+      <div class="card-n">01</div>
+      <div class="card-title">운동 경제성 향상</div>
+      <div class="card-en">MOVEMENT ECONOMY</div>
+      <div class="card-body">리듬 동기화는 움직임의 일관성을 높이고 에너지 손실을 줄입니다. 같은 강도의 운동에서 산소 소비량이 감소합니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">02</div>
+      <div class="card-title">지각 피로 감소</div>
+      <div class="card-en">RPE REDUCTION</div>
+      <div class="card-body">음악은 뇌의 통증·피로 회로를 일시 둔감화합니다. 연구에 따르면 동기화 운동 시 체감 피로도(RPE)가 약 10–15% 감소합니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">03</div>
+      <div class="card-title">운동 지속성 향상</div>
+      <div class="card-en">ENDURANCE</div>
+      <div class="card-body">도파민 분비로 인한 보상 반응이 운동 지속 의욕을 높입니다. 리듬 동기화 성공 시 도파민이 추가 분비됩니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">04</div>
+      <div class="card-title">동작 정밀도 향상</div>
+      <div class="card-en">MOTOR PRECISION</div>
+      <div class="card-body">리듬은 근육 활성화의 타이밍 변동성을 줄입니다. 더 정밀하고 일관된 동작 패턴이 형성됩니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">05</div>
+      <div class="card-title">인지 기능 향상</div>
+      <div class="card-en">COGNITIVE FUNCTION</div>
+      <div class="card-body">동기화 운동은 비동기화 대비 인지 부담이 적고, 운동 후 집중력과 실행 기능(Executive Function)이 향상됩니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">06</div>
+      <div class="card-title">예측적 운동 계획</div>
+      <div class="card-en">ANTICIPATORY PLANNING</div>
+      <div class="card-body">리듬은 뇌에 정확한 시간 예측 틀을 제공합니다. "다음 박자가 언제 올지" 예측함으로써 선행 근육 활성화(Pre-activation)가 가능해집니다.</div>
+    </div>
+  </div>
+
+  <div class="quote r">
+    <div class="quote-t">"리듬 자극에 대한 청각-운동 동기화는 운동 계획과 실행을 최적화하는 예측적 시간 틀을 제공한다. 이는 인간 뇌가 수백만 년의 진화를 통해 개발한 가장 효율적인 움직임 조율 시스템이다."</div>
+    <div class="quote-a">— Thaut, M.H. (2014). Frontiers in Psychology — Neurobiological Foundations of Neurologic Music Therapy</div>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>인간은 태어날 때부터 청각-운동 동기화에 프로그래밍되어 있다</li>
+    <li>음악 동기화는 운동 경제성·피로 감소·지속성·정밀도·인지 기능을 동시에 향상시킨다</li>
+    <li>리듬은 뇌에 예측적 시간 틀을 제공 — 선행 근육 활성화로 더 빠르고 효율적인 움직임을 만든다</li>
+  </ul></div>
+</div>
+
+<!-- ══ PART 2 ══ -->
+<div class="part-banner">
+  <div class="pb-bg">02</div>
+  <div class="pb-tag">PART  02  ·  BIOMECHANICS</div>
+  <div class="pb-title">리듬 점프의<br>운동역학적 원리</div>
+  <div class="pb-rule"></div>
+</div>
+
+<!-- S4: SSC -->
+<div class="section lt" id="s4">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  04</div>
+    <div class="sec-num">SSC</div>
+    <div class="sec-title">신장-단축 사이클 — 최소 힘으로 최대 출력</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">SSC(Stretch-Shortening Cycle)는 리듬 점프의 핵심 생리학적 원리입니다. 스프링처럼 탄성 에너지를 저장하고 방출하는 이 메커니즘이 적은 힘으로 더 크고 빠른 움직임을 가능하게 합니다.</p>
+
+  <div class="stitle r">SSC의 3단계 메커니즘</div>
+  <div class="flow r">
+    <div class="flow-item">
+      <div class="fi-n">1</div>
+      <div class="fi-t">신장(Eccentric)</div>
+      <div class="fi-d">근육과 건이 늘어나며 탄성 에너지 저장 — 고무줄을 당기는 원리</div>
+    </div>
+    <div class="flow-item">
+      <div class="fi-n">2</div>
+      <div class="fi-t">전환(Amortization)</div>
+      <div class="fi-d">극히 짧은 전환 구간 — 빠를수록 탄성 에너지 손실 최소화</div>
+    </div>
+    <div class="flow-item">
+      <div class="fi-n">3</div>
+      <div class="fi-t">단축(Concentric)</div>
+      <div class="fi-d">저장된 탄성 에너지 방출 — 근수축력보다 더 큰 출력 생성</div>
+    </div>
+  </div>
+
+  <div class="stitle r">SSC의 두 가지 유형</div>
+  <div class="tw r">
+    <table class="dt">
+      <thead><tr><th>유형</th><th>특징</th><th>예시</th><th>리듬 점프 적용</th></tr></thead>
+      <tbody>
+        <tr><td>빠른 SSC (Fast SSC)</td><td>지면 접촉 시간 &lt; 250ms — 반사적 신경 반응 중심</td><td>드롭 점프, 단거리 스프린트</td><td>고강도 리듬 점프, 빠른 BPM 훈련</td></tr>
+        <tr><td>느린 SSC (Slow SSC)</td><td>지면 접촉 시간 &gt; 250ms — 근력과 탄성 에너지 병합</td><td>수직 점프(CMJ), 멀리뛰기</td><td>기초 리듬 점프, 낮은 BPM 훈련</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="stitle r">플라이오메트릭 훈련이 SSC를 개선하는 메커니즘</div>
+  <div class="sci-box r">
+    <div class="sci-lbl">RESEARCH · SSC & 플라이오메트릭 연구 근거</div>
+    <ul>
+      <li><b>건 강성(Tendon Stiffness) 증가:</b> 12주 깊이 점프 훈련 후 아킬레스건 강성 향상 → 탄성 에너지 저장·방출 효율 증가 (Frontiers in Physiology, 2017)</li>
+      <li><b>GTO 억제 감소:</b> 4개월 플라이오메트릭 훈련 후 골지건기관의 억제 효과 감소(disinhibition) → 더 큰 폭발적 출력 가능 (Science for Sport)</li>
+      <li><b>반응 강도 지수(RSI) 향상:</b> 플라이오메트릭 점프 훈련이 전 연령층에서 RSI를 유의미하게 향상 → 선형 스프린트 속도와도 직접 연관 (Sports Medicine, 2023)</li>
+      <li><b>신경근 효율성:</b> SSC 훈련 후 운동 단위 동기화(motor unit synchronization) 향상 + 탄성 에너지 반환 개선 → 하체 폭발력 향상 (Frontiers in Physiology, 2026)</li>
+    </ul>
+  </div>
+
+  <div class="stitle r">리듬이 SSC를 최적화하는 이유</div>
+  <p class="bp r">일반적인 점프 훈련과 리듬 점프의 결정적 차이는 '타이밍의 일관성'입니다. 음악의 비트는 SSC의 전환(Amortization) 구간을 자동으로 최적화하게 만드는 외부 시간 기준점 역할을 합니다.</p>
+
+  <div class="card-grid r">
+    <div class="card">
+      <div class="card-title">일반 점프 훈련</div>
+      <div class="card-en">CONVENTIONAL JUMP TRAINING</div>
+      <div class="card-body">구령에 맞춘 강제적 반복 → 타이밍 일관성 낮음 → SSC 전환 구간 불규칙 → 탄성 에너지 손실 → 지루함으로 인한 집중력 저하 → 훈련 효과 제한적</div>
+      <div class="card-tag">Inconsistent Timing</div>
+    </div>
+    <div class="card">
+      <div class="card-title">리듬 점프 훈련</div>
+      <div class="card-en">RHYTHM JUMP TRAINING</div>
+      <div class="card-body">음악 비트 기반 자발적 반복 → 타이밍 일관성 높음 → SSC 전환 구간 최적화 → 탄성 에너지 최대 활용 → 즐거움으로 인한 도파민 분비 → 훈련 효과 극대화</div>
+      <div class="card-tag">Optimal Timing via Rhythm</div>
+    </div>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>SSC는 근육이 스프링처럼 탄성 에너지를 저장·방출하는 메커니즘 — 적은 힘으로 최대 출력 가능</li>
+    <li>리듬은 SSC의 전환 구간(Amortization)을 자동으로 최적화하는 외부 시간 기준점 역할을 한다</li>
+    <li>플라이오메트릭 훈련은 건 강성 증가·GTO 억제 감소·신경근 효율성 향상의 3가지 경로로 SSC를 개선한다</li>
+  </ul></div>
+</div>
+
+<!-- S5: 부상 예방 -->
+<div class="section" id="s5">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  05</div>
+    <div class="sec-num">INJURY</div>
+    <div class="sec-title">리듬 점프와 부상 예방</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">리듬 점프의 가장 중요한 가치 중 하나는 부상 예방입니다. 올바른 타이밍과 Fore Foot 착지는 관절에 가해지는 충격을 최소화하고 근육·건 시스템을 보호합니다.</p>
+
+  <div class="stitle r">착지 패턴과 부상의 관계 — 과학적 증거</div>
+  <div class="sci-box r">
+    <div class="sci-lbl">RESEARCH · 하버드대 & 버지니아대 연구</div>
+    <ul>
+      <li><b>하버드대 Lieberman 교수팀 연구:</b> 맨발로 달리는 사람은 발바닥 앞쪽이 먼저 착지 → 관절 충격 최소화. 신발을 신고 달리는 사람 75% 이상이 뒤꿈치 먼저 착지 → 부상 위험과 연관</li>
+      <li><b>버지니아대 Kerrigan 교수팀 연구:</b> 달리기 신발 착용 시 맨발 대비 — 무릎 굽힘 토크 <b>36% 증가</b>, 엉덩이 내회전 토크 <b>54% 증가</b>, 무릎내반 토크 <b>38% 증가</b></li>
+      <li><b>Fore Foot 착지 효과:</b> 종아리와 발 근육이 충격 흡수 역할 → 관절 삐걱거림 감소, 더 부드러운 착지, 아킬레스건 탄성 최대화</li>
+      <li><b>리듬 점프 훈련 효과:</b> 올바른 착지 패턴 자동화 → 타이밍에 맞는 근육 사전활성화(Pre-activation) → 헛된 힘 방지 → ACL 부상 위험 감소</li>
+    </ul>
+  </div>
+
+  <div class="stitle r">코어 안정성과 리듬 점프</div>
+  <div class="card-grid r">
+    <div class="card">
+      <div class="card-n">01</div>
+      <div class="card-title">골반 정렬의 중요성</div>
+      <div class="card-en">PELVIC ALIGNMENT</div>
+      <div class="card-body">리듬 점프 시 골반을 약간 앞으로 기울이면 코어존이 안정화되어 불필요한 힘의 손실을 막습니다. 시선을 정면으로 유도하면 자연스럽게 올바른 골반 위치가 형성됩니다.</div>
+      <div class="card-tag">Pelvic Tilt → Core Stability</div>
+    </div>
+    <div class="card">
+      <div class="card-n">02</div>
+      <div class="card-title">상체 직립의 역할</div>
+      <div class="card-en">UPRIGHT POSTURE</div>
+      <div class="card-body">상반신 흔들림은 코어 불안정의 지표입니다. 상체를 곧게 유지하면 코어존을 통한 효율적 자세가 확립되고 신체 정렬이 최적 퍼포먼스 상태로 개선됩니다.</div>
+      <div class="card-tag">Core Stability → Alignment</div>
+    </div>
+    <div class="card">
+      <div class="card-n">03</div>
+      <div class="card-title">지렛대 원리 활용</div>
+      <div class="card-en">LEVER PRINCIPLE</div>
+      <div class="card-body">올바른 신체 정렬을 통해 지렛대 원리를 효율적으로 활용하면 탄성에너지를 극대화하고 관절 부담을 최소화합니다. 높은 수준의 선수들이 뒤꿈치를 바닥에 닿지 않는 이유입니다.</div>
+      <div class="card-tag">Lever System → Efficiency</div>
+    </div>
+    <div class="card">
+      <div class="card-n">04</div>
+      <div class="card-title">SSC와 부상 예방</div>
+      <div class="card-en">SSC & INJURY PREVENTION</div>
+      <div class="card-body">효율적인 SSC는 안정성·가동성·근력·파워의 완벽한 조합을 만들어내어 부상을 방지합니다. 특히 청소년 선수에서 ACL 부상 위험과 SSC 기능 간의 직접적 연관이 보고됩니다 (PMC, 2021).</div>
+      <div class="card-tag">Effective SSC = Injury Prevention</div>
+    </div>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>Fore Foot 착지는 관절 충격을 최소화하고 탄성 에너지를 최대화한다 — 과학적으로 검증된 부상 예방 착지법</li>
+    <li>골반 정렬·상체 직립·지렛대 원리가 조합될 때 최적의 부상 예방 효과를 달성한다</li>
+    <li>리듬 점프는 올바른 착지 패턴을 자동화시켜 장기적인 관절 보호에 기여한다</li>
+  </ul></div>
+</div>
+
+<!-- ══ PART 3 ══ -->
+<div class="part-banner">
+  <div class="pb-bg">03</div>
+  <div class="pb-tag">PART  03  ·  APPLICATION</div>
+  <div class="pb-title">점프의 중요성과<br>현장 적용</div>
+  <div class="pb-rule"></div>
+</div>
+
+<!-- S6: 점프의 중요성 -->
+<div class="section lt" id="s6">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  06</div>
+    <div class="sec-num">JUMP</div>
+    <div class="sec-title">점프 능력 — 운동 능력의 핵심 척도</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">점프는 인간 움직임 중 가장 종합적인 동작입니다. 하체 폭발력·코어 안정성·상체 협응·균형 감각·리듬 감각이 모두 요구되기 때문에, 점프 능력은 전반적인 운동 능력의 가장 신뢰할 수 있는 척도입니다.</p>
+
+  <div class="stitle r">점프가 요구하는 5가지 운동 요소</div>
+  <div class="stat-row r">
+    <div class="stat-card">
+      <div class="stat-num">5</div>
+      <div class="stat-label">하체 폭발력</div>
+      <div class="stat-desc">순간적 최대 파워 출력 — 스포츠 퍼포먼스의 기반</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5</div>
+      <div class="stat-label">코어 안정성</div>
+      <div class="stat-desc">상하지 에너지 전달의 핵심 — 헛된 힘 방지</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5</div>
+      <div class="stat-label">상지 협응성</div>
+      <div class="stat-desc">팔 스윙을 통한 추가 추진력 생성</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5</div>
+      <div class="stat-label">균형·리듬감</div>
+      <div class="stat-desc">착지 안정성과 연속 동작의 핵심</div>
+    </div>
+  </div>
+
+  <div class="stitle r">스포츠별 점프 능력의 중요성</div>
+  <div class="tw r">
+    <table class="dt">
+      <thead><tr><th>스포츠</th><th>점프 관련 핵심 능력</th><th>리듬 점프 훈련 효과</th><th>연구 근거</th></tr></thead>
+      <tbody>
+        <tr><td>농구</td><td>리바운드·블록·덩크 — 수직 점프 높이와 직결</td><td>CMJ 향상, 반응 강도 지수 개선</td><td>Frontiers in Physiology, 2026</td></tr>
+        <tr><td>배구</td><td>스파이크·블록 — 점프 타이밍과 높이가 핵심</td><td>착지 안정성 향상, SSC 기능 개선</td><td>PMC, 2024</td></tr>
+        <tr><td>축구</td><td>헤딩·드리블 — 민첩성과 방향 전환 속도</td><td>COD 퍼포먼스, 스프린트 향상</td><td>PLOS One, 2025</td></tr>
+        <tr><td>야구</td><td>배팅·수비 — 반응 속도와 폭발적 가속</td><td>반응 강도 지수, 타이밍 정확도 향상</td><td>Sports Medicine, 2023</td></tr>
+        <tr><td>골프</td><td>스윙 리듬 — 하체 안정성과 폭발적 회전</td><td>스윙 타이밍 일관성, 부상 예방</td><td>SRT 현장 적용 사례</td></tr>
+        <tr><td>육상</td><td>스프린트·도약 — 지면 반발력 활용 극대화</td><td>RSI 향상, 지면 접촉 시간 단축</td><td>Frontiers in Physiology, 2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="stitle r">반응 강도 지수 (RSI) — 점프 능력의 핵심 지표</div>
+  <p class="bp r">RSI(Reactive Strength Index)는 점프 높이를 지면 접촉 시간으로 나눈 값으로, SSC 기능을 수치화한 가장 신뢰할 수 있는 운동 능력 지표입니다. RSI는 선형 스프린트 속도, 방향 전환 능력(COD)과 직접적인 상관관계를 가지며, 플라이오메트릭 점프 훈련으로 유의미하게 향상됩니다 (Sports Medicine meta-analysis, 2023).</p>
+
+  <div class="sci-box r">
+    <div class="sci-lbl">RESEARCH · 점프 훈련 효과 메타분석</div>
+    <ul>
+      <li><b>플라이오메트릭 훈련 (70개 RCT, 1703명 성인):</b> 하체 근력·파워·민첩성·체성분에 유의미한 개선 효과 (Nature Scientific Reports, 2025)</li>
+      <li><b>청소년 축구선수 플라이오메트릭 훈련:</b> 일반 훈련만으로는 점프 퍼포먼스 개선 없음 → 플라이오메트릭 추가 시 4–7주 만에 유의미한 향상 (PLOS One, 2025)</li>
+      <li><b>농구 선수 수직 점프:</b> 어린 선수일수록 신경근 가소성이 높아 CMJ 향상 효과가 더 크게 나타남 (Frontiers in Physiology, 2026)</li>
+      <li><b>RSI 전 연령층 메타분석:</b> 플라이오메트릭 점프 훈련(3주 이상)이 RSI를 유의미하게 향상, 어린이·청소년에서 효과 더 큼 (Sports Medicine, 2023)</li>
+    </ul>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>점프는 하체 폭발력·코어 안정성·상지 협응·균형·리듬감이 모두 통합되는 운동 능력의 핵심 척도다</li>
+    <li>RSI(반응 강도 지수)는 SSC 기능과 스프린트·COD 퍼포먼스를 예측하는 가장 신뢰할 수 있는 지표다</li>
+    <li>리듬 기반 점프 훈련은 일반 훈련 대비 현저히 높은 RSI 향상 효과를 가진다</li>
+  </ul></div>
+</div>
+
+<!-- S7: 연령별 효과 -->
+<div class="section" id="s7">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  07</div>
+    <div class="sec-num">LIFESPAN</div>
+    <div class="sec-title">전 연령대에 걸친 리듬 점프의 효과</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">리듬 점프는 유아부터 실버 세대까지 전 연령층에 적용 가능한 유일한 트레이닝 시스템입니다. 연령에 따라 신체·뇌에 미치는 효과의 포인트는 다르지만, 공통적으로 운동 능력과 삶의 질을 향상시킵니다.</p>
+
+  <div class="tw r">
+    <table class="dt">
+      <thead><tr><th>연령대</th><th>핵심 신체 효과</th><th>핵심 두뇌 효과</th><th>리듬 점프 강조점</th></tr></thead>
+      <tbody>
+        <tr><td>유아·아동 (5–12세)</td><td>기초 체력(지구력·민첩성·균형감), 협응성 발달</td><td>신경가소성 최고조 — 뇌-신체 연결고리 형성, 집중력·자기조절 발달</td><td>놀이·게임 형태, 정박자에서 출발, 즐거움 최우선</td></tr>
+        <tr><td>청소년 (13–18세)</td><td>순발력·반응속도·민첩성 발달, 경기력 직결</td><td>실행 기능(Executive Function) 강화, 학업 스트레스 해소, 감정 조절</td><td>도전 과제 제공, 성취감 강조, 스포츠 특화 적용</td></tr>
+        <tr><td>성인 (19–60세)</td><td>근력 유지·노화 예방·체형 교정, 심폐지구력 향상</td><td>업무 집중력 향상, 기억력 유지, 뇌 노화 지연</td><td>스트레스 해소 목적, 저녁·주말 클래스 적합</td></tr>
+        <tr><td>프로 선수</td><td>타이밍 정밀화·SSC 최적화·부상 예방·경기력 극대화</td><td>경기 중 Flow 상태 유도, 순간 판단력 강화</td><td>종목별 특화 리듬 패턴, 경기 전 루틴 통합</td></tr>
+        <tr><td>실버 (60세+)</td><td>균형감각 향상, 낙상 예방, 근력 유지</td><td>치매 예방·인지 저하 지연, 생활 활력 증진</td><td>느린 BPM, 단순 동작, 안전 최우선</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="stitle r">프로 스포츠 현장 적용 사례</div>
+  <div class="card-grid-3 r">
+    <div class="card">
+      <div class="card-title">프로농구 (KBL)</div>
+      <div class="card-en">BASKETBALL</div>
+      <div class="card-body">리듬 트레이닝 도입 후 "수비 반응에 더 빠르게 대응할 수 있게 되었다" — 점프 타이밍, 순발력, 방향 전환 능력 향상</div>
+      <div class="card-tag">8년 현장 검증</div>
+    </div>
+    <div class="card">
+      <div class="card-title">프로골프 (KPGA)</div>
+      <div class="card-en">GOLF</div>
+      <div class="card-body">"스윙 리듬이 안정되면서 경기 집중력이 높아졌다" — 리듬 훈련을 통한 스윙 타이밍 일관성 확보, 불필요한 근 긴장 감소</div>
+      <div class="card-tag">8년 현장 검증</div>
+    </div>
+    <div class="card">
+      <div class="card-title">프로배구 (V리그)</div>
+      <div class="card-en">VOLLEYBALL</div>
+      <div class="card-body">특정 BPM 점프 훈련 후 착지 안정성 향상 — 리듬이 점프-착지 타이밍을 일정하게 조율, 스파이크 정확도 개선</div>
+      <div class="card-tag">8년 현장 검증</div>
+    </div>
+  </div>
+
+  <div class="quote r">
+    <div class="quote-t">"어리면 어릴수록 리듬 점프의 효과가 높다는 것은 움직임의 리듬이 정확히 확립되지 않은 시기에 즐거운 음악과 정확한 리듬을 통해 타이밍을 맞추는 운동을 하면 리듬의 지각력과 표현력의 연결고리가 만들어지기 때문입니다."</div>
+    <div class="quote-a">— Lee Sunghwa, Founder, Sports Rhythm Training Association Korea</div>
+  </div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>리듬 점프는 유아부터 실버까지 전 연령층에 적용 가능한 유일한 리듬 기반 점프 시스템이다</li>
+    <li>연령별로 강조 포인트가 다르다 — 아동(뇌-신체 연결), 선수(SSC 최적화), 실버(균형·낙상 예방)</li>
+    <li>KBL·KPGA·V리그·K리그·KBO 5개 종목 8년 현장 검증 — 과학적 이론과 실전 적용이 일치한다</li>
+  </ul></div>
+</div>
+
+<!-- S8: 지도자의 역할 -->
+<div class="section lt" id="s8">
+  <div class="sec-header r">
+    <div class="sec-tag">SECTION  08</div>
+    <div class="sec-num">INSTRUCTOR</div>
+    <div class="sec-title">지도자의 역할 — 이론을 현장으로</div>
+    <div class="sec-rule"></div>
+  </div>
+
+  <p class="lead r">리듬 점프의 모든 과학적 원리는 지도자를 통해 학습자에게 전달됩니다. 이론을 이해한 지도자만이 올바른 큐잉과 피드백으로 학습자의 잠재력을 이끌어낼 수 있습니다.</p>
+
+  <div class="stitle r">지도자가 알아야 할 핵심 이론 5가지</div>
+  <div class="flow r">
+    <div class="flow-item">
+      <div class="fi-n">1</div>
+      <div class="fi-t">SSC 이해</div>
+      <div class="fi-d">탄성 에너지 저장·방출 원리 — 발끝 착지의 과학적 근거</div>
+    </div>
+    <div class="flow-item">
+      <div class="fi-n">2</div>
+      <div class="fi-t">뇌과학 이해</div>
+      <div class="fi-d">리듬이 5개 뇌 영역을 자극 — "두뇌 훈련"임을 강조</div>
+    </div>
+    <div class="flow-item">
+      <div class="fi-n">3</div>
+      <div class="fi-t">청각-운동</div>
+      <div class="fi-d">음악이 운동을 최적화하는 원리 — BPM 선택의 과학</div>
+    </div>
+    <div class="flow-item">
+      <div class="fi-n">4</div>
+      <div class="fi-t">자기 학습</div>
+      <div class="fi-d">리듬 피드백으로 학습자 스스로 교정 — 교정자가 아닌 환경 설계자</div>
+    </div>
+    <div class="flow-item">
+      <div class="fi-n">5</div>
+      <div class="fi-t">연령별 적용</div>
+      <div class="fi-d">대상에 따른 맞춤 포인트 — 같은 훈련, 다른 메시지</div>
+    </div>
+  </div>
+
+  <div class="stitle r">최고의 지도자 3가지 조건</div>
+  <div class="card-grid-3 r">
+    <div class="card">
+      <div class="card-n">01</div>
+      <div class="card-title">가르치는 사람이 즐겁다</div>
+      <div class="card-en">INSTRUCTOR'S JOY</div>
+      <div class="card-body">지도자가 리듬과 음악을 진심으로 즐기지 못하면 에너지가 전달되지 않습니다. 지도자의 열정이 수업의 분위기를 결정하고, 이것이 학습자의 신경 활성화 수준에 직접 영향을 미칩니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">02</div>
+      <div class="card-title">배우는 사람이 즐겁다</div>
+      <div class="card-en">LEARNER'S JOY</div>
+      <div class="card-body">학습자가 즐겁게 몰입할 때 도파민이 분비되고 신경가소성이 극대화됩니다. 즐거움은 단순한 감정이 아니라 학습 효율을 높이는 생리학적 메커니즘입니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-n">03</div>
+      <div class="card-title">보는 사람도 즐겁다</div>
+      <div class="card-en">OBSERVER'S JOY</div>
+      <div class="card-body">외부인이 보았을 때 '나도 해보고 싶다'는 생각이 들어야 합니다. 이것이 리듬 점프가 단순한 훈련을 넘어 문화적 콘텐츠가 되는 핵심 조건입니다.</div>
+    </div>
+  </div>
+
+  <div class="stitle r">이론이 현장으로 이어지는 큐잉 가이드</div>
+  <div class="tw r">
+    <table class="dt">
+      <thead><tr><th>이론</th><th>현장 큐잉 예시</th><th>효과</th></tr></thead>
+      <tbody>
+        <tr><td>SSC — Fore Foot 착지</td><td>"발끝으로 착지! 신발 소리를 줄여봐요"</td><td>아킬레스건 탄성 활용, 관절 충격 감소</td></tr>
+        <tr><td>청각-운동 동기화</td><td>"음악 비트에 귀 기울여 — 비트가 오면 점프!"</td><td>예측적 운동 계획, 타이밍 일관성 향상</td></tr>
+        <tr><td>상체 직립 (코어 안정)</td><td>"눈은 정면, 배꼽 안으로 당기기"</td><td>코어존 활성화, 에너지 손실 방지</td></tr>
+        <tr><td>자기 피드백</td><td>"비트에 맞았을 때 그 느낌을 기억해요"</td><td>내적 피드백 루프 형성, 자기주도 학습</td></tr>
+        <tr><td>리듬 확장 (4→8비트)</td><td>"N박자 사이사이의 순간을 느껴봐요"</td><td>리듬 감도 향상, 신경 연결 강화</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip-box r"><div class="tip-lbl">INSTRUCTOR TIP · 지도자가 기억해야 할 핵심</div><ul>
+    <li>리듬 점프는 체육 훈련인 동시에 <b>두뇌 훈련</b>임을 학습자에게 명확히 전달하라 — 동기부여가 달라진다</li>
+    <li>즉각적 교정보다 자기 발견을 유도하라 — "다시 해봐요"가 "틀렸어요"보다 강하다</li>
+    <li>음악은 배경음이 아니라 훈련 파트너다 — 지도자는 오케스트라 지휘자처럼 BPM으로 에너지를 조율해야 한다</li>
+    <li>실패는 학습의 일부다 — 리듬에서 어긋나는 순간이 뇌가 가장 활발하게 학습하는 순간이다</li>
+    <li>대상별로 설명 포인트를 다르게 하라 — 아동엔 "두뇌가 커지는 운동", 선수엔 "경기력 향상", 실버엔 "치매 예방 운동"</li>
+  </ul></div>
+
+  <div class="sum-box r"><div class="sum-lbl">SECTION SUMMARY</div><ul>
+    <li>이론을 이해한 지도자만이 올바른 큐잉으로 학습자의 잠재력을 이끌어낼 수 있다</li>
+    <li>최고의 지도자 = 가르치는 사람·배우는 사람·보는 사람 모두가 즐거운 수업을 만드는 사람</li>
+    <li>리듬 점프의 과학적 원리를 학습자 눈높이에 맞는 언어로 전달하는 것이 지도자의 핵심 역량이다</li>
+  </ul></div>
+</div>
+
+<!-- ══ CLOSING ══ -->
+<section class="closing" id="closing">
+  <div class="cl-bg"></div>
+  <div class="cl-inner">
+    <div class="cl-en r">WHY<br>RHYTHM<br>JUMP</div>
+    <p class="cl-txt r">
+      리듬 점프는 단순한 운동이 아닙니다.<br>
+      뇌과학·운동역학·심리학이 결합된<br>
+      인간 움직임의 근본 원리를 훈련하는 방법입니다.<br><br>
+      SSC로 최소 에너지로 최대 출력을 만들고,<br>
+      청각-운동 동기화로 뇌 전체를 활성화하며,<br>
+      리듬의 즐거움으로 학습자 스스로 성장하게 만드는<br>
+      세계 유일의 과학적 리듬 점프 트레이닝 시스템.
+    </p>
+    <div class="cl-quote r">"리듬을 바꾼다. 모든 것이 바뀐다.<br>움직임을 가르치는 것이 아니라, 삶의 흐름을 가르치는 것이다."</div>
+    <div class="cl-author r">— LEE SUNGHWA · FOUNDER, SPORTS RHYTHM TRAINING ASSOCIATION KOREA</div>
+    <div class="cl-foot r">SPORTS RHYTHM TRAINING ASSOCIATION KOREA · © 2025 RHYTHM &amp; REVOLUTION · RJ INSTRUCTOR THEORY COURSE</div>
+  </div>
+</section>
+
+<script>
+/* 커서 */
+const cur=document.getElementById('cur'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.card,.brain-card,.stat-card,.flow-item,.sum-box').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.4)';ring.style.width='58px';ring.style.height='58px';ring.style.borderColor='rgba(255,255,255,.55)'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(255,255,255,.35)'});
+});
+
+/* 스크롤 리빌 */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target)}})
+},{threshold:.07,rootMargin:'0px 0px -36px 0px'});
+document.querySelectorAll('.r').forEach(el=>obs.observe(el));
+
+/* section in-view */
+const sObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('iv')})
+},{threshold:.08});
+document.querySelectorAll('.section').forEach(el=>sObs.observe(el));
+
+/* 파트 배너 */
+const pbObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const t=e.target.querySelector('.pb-title'),n=e.target.querySelector('.pb-tag');
+      if(t){t.style.opacity='1';t.style.transform='none'}
+      if(n){n.style.opacity='1';n.style.transform='none'}
+    }
+  })
+},{threshold:.35});
+document.querySelectorAll('.part-banner').forEach(el=>{
+  const t=el.querySelector('.pb-title'),n=el.querySelector('.pb-tag');
+  if(t){t.style.opacity='0';t.style.transform='translateY(18px)';t.style.transition='opacity .8s cubic-bezier(0.16,1,0.3,1),transform .8s cubic-bezier(0.16,1,0.3,1)'}
+  if(n){n.style.opacity='0';n.style.transform='translateY(12px)';n.style.transition='opacity .7s .1s cubic-bezier(0.16,1,0.3,1),transform .7s .1s cubic-bezier(0.16,1,0.3,1)'}
+  pbObs.observe(el);
+});
+</script>
+</body>
+</html>
